@@ -1,6 +1,7 @@
 # Predictor de tenis ATP
 
 <!--panel-->
+**Datos hasta el 13/12/2026.** Aún no hay partidos de 2027 en la fuente. Aquí aparecerá el acierto real, partido a partido.
 <!--/panel-->
 
 Cada mañana (5:17 a. m. en Lima) baja los resultados, recalcula las puntuaciones y actualiza
