@@ -39,7 +39,7 @@ RONDAS = {"RR": 0, "R128": 1, "R64": 2, "R32": 3, "R16": 4, "QF": 5, "SF": 6,
 # Parametros elegidos solo con partidos de 2021-2023 (ver ajustar.py)
 PARAMS = {"k": 170.0, "exp": 0.3, "k_sup": 130.0, "exp_sup": 0.3}
 VARIABLES = ["elo", "elo_sup", "elo_juegos", "ranking"]
-ALIAS = {"soon woo kwon": "soonwoo kwon", "murkel alejandro dellien velasco": "murkel dellien",
+ALIAS = {"aleksandr shevchenko": "alexander shevchenko", "soon woo kwon": "soonwoo kwon", "murkel alejandro dellien velasco": "murkel dellien",
          "joao lucas reis da silva": "joao reis da silva"}
 
 
