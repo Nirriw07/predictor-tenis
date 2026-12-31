@@ -137,7 +137,7 @@ class Estado:
         self.jue = defaultdict(lambda: 1500.0)
         self.n = defaultdict(int)
         self.n_sup = defaultdict(int)
-        self.rank, self.nombre, self.ultimo = {}, {}, {}
+        self.rank, self.nombre, self.ultimo, self.rank_f = {}, {}, {}, {}
 
     def x(self, a, b, s, ra=None, rb=None):
         lr = lambda r: math.log(min(r, 1500)) if r and r == r else math.log(500)
@@ -176,7 +176,7 @@ def recorrer(d, params=None):
         for j, nom, r in ((f.g, f.winner_name, f.winner_rank), (f.p, f.loser_name, f.loser_rank)):
             st.nombre[j], st.ultimo[j] = " ".join(nom.split()), f.tourney_date
             if r == r:
-                st.rank[j] = r
+                st.rank[j], st.rank_f[j] = r, f.tourney_date
     return st, np.array(X), np.array(ex)
 
 
@@ -230,6 +230,18 @@ def evaluar():
     return m
 
 
+def ranking_manual(st):
+    """Aplica ranking.csv: cada puesto vale hasta que el jugador vuelva a competir."""
+    f = Path(__file__).resolve().parent / "ranking.csv"
+    if f.exists():
+        for r in pd.read_csv(f).itertuples(index=False):
+            j = clave(r.jugador)
+            if j not in st.nombre:
+                print(f"Aviso: ranking.csv tiene un jugador desconocido: {r.jugador}")
+            elif r.fecha > st.rank_f.get(j, 0):
+                st.rank[j], st.rank_f[j] = int(r.puesto), int(r.fecha)
+
+
 def buscar(st, texto):
     k = clave(texto)
     if k in st.nombre:
@@ -247,6 +259,7 @@ def buscar(st, texto):
 def entrenar_todo():
     d = cargar()
     st, X, _ = recorrer(d)
+    ranking_manual(st)
     f = d["anio"].values >= ENTRENA_DESDE
     return d, st, ajustar(X[f], d["best_of"].values[f])
 

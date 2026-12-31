@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from predictor import ENTRENA_DESDE, ajustar, cargar, descargar, metricas, probs, recorrer
+from predictor import ENTRENA_DESDE, ajustar, cargar, descargar, probs, ranking_manual, recorrer
 
 AQUI = Path(__file__).resolve().parent
 HIST, MODELO = AQUI / "historial.csv", AQUI / "modelo.json"
@@ -67,7 +67,7 @@ def pagina(d, st, m, vivo, hasta):
     corte = d.tourney_date.max() - 10000
     js = sorted((j for j in st.nombre if st.ultimo[j] >= corte and st.n[j] >= 20), key=lambda j: st.nombre[j])
     J = [[st.nombre[j], round(st.elo[j]), *[round(st.sup[j, s]) for s in SUP], round(st.jue[j]),
-          int(st.rank.get(j, 0)), st.n[j], *[st.n_sup[j, s] for s in SUP], int(st.ultimo[j])] for j in js]
+          int(st.rank.get(j, 0)), st.n[j], *[st.n_sup[j, s] for s in SUP], int(st.ultimo[j]), int(st.rank_f.get(j, 0))] for j in js]
     seguro = lambda o: json.dumps(o, ensure_ascii=False).replace("<", "\\u003c")
     h = (AQUI / "plantilla.html").read_text(encoding="utf-8")
     for a, b in {"__J__": seguro(J).replace("], [", "],\n["), "__HASTA__": hasta, "__VIVO__": vivo,
@@ -82,6 +82,7 @@ def main():
         descargar()
     d = cargar()
     st, X, _ = recorrer(d)
+    ranking_manual(st)
     m = coeficientes(d, X)
     vivo = resumen(historial(d, X, m))
     ultimo = fecha(d.tourney_date.max())
