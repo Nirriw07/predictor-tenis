@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predictor de tenis ATP</title>
+<meta name="claude:search" content="Calculadora de probabilidades para partidos de tenis masculino ATP. Se eligen dos jugadores, la superficie y el formato, y una cancha dibujada se reparte según la probabilidad de cada uno. Incluye la prueba de acierto y calibración del modelo Elo.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10151c);--ink:light-dark(#14202b,#eef3f6);--soft:light-dark(#53616d,#a9b7c2);--line:light-dark(#d5dce1,#33404c);--c:#1f5fa8;--c2:#123f75;--ball:#d9ee3c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-s=Clay]{--c:#b9502b;--c2:#8a3517}body[data-s=Grass]{--c:#3b7a3a;--c2:#255625}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.nm{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:30px;margin-bottom:10px}p{margin:0 0 12px;max-width:68ch}
+.band{padding:28px max(5vw,16px)}.in{max-width:1000px;margin:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body data-s="Hard">
+<style>
+#top{background:var(--c2);color:#fff;transition:background .3s}
+.court{display:flex;height:230px;margin:18px 0;border:3px solid #fff;position:relative;background:var(--c)}
+.side{transition:width .4s;position:relative}#sa{background:var(--c)}#sb{background:var(--c2);flex:1;border-left:4px solid var(--ball)}
+.court i{position:absolute;background:#ffffff40}.court i:nth-of-type(1),.court i:nth-of-type(2){left:0;right:0;height:2px;top:14%}.court i:nth-of-type(2){top:86%}
+.court i:nth-of-type(3),.court i:nth-of-type(4){top:14%;bottom:14%;width:2px;left:24%}.court i:nth-of-type(4){left:76%}
+.res{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 16px;gap:12px}
+.res>div:last-child{text-align:right}.big{font-size:60px;font-weight:700}.nm{font-size:23px;font-weight:600;max-width:9em}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f label{font-weight:600;font-size:15px}
+select,button{width:100%;min-height:46px;font:16px Barlow,sans-serif;border-radius:4px;border:1px solid #ffffff80;background:#fff;color:#14202b;padding:0 10px}
+button{background:transparent;color:#fff;font-weight:600;margin-top:12px;cursor:pointer}:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+#av{margin:14px 0 0;min-height:1.5em}
+</style>
+<section class="band" id="top"><div class="in"><h1>Predictor de tenis ATP</h1>
+<div class="court" aria-live="polite"><div class="side" id="sa"></div><div class="side" id="sb"></div><i></i><i></i><i></i><i></i>
+<div class="res"><div><div class="big" id="pa"></div><div class="nm" id="na"></div></div><div><div class="big" id="pb"></div><div class="nm" id="nb"></div></div></div></div>
+<div class="f"><label>Jugador 1<select id="a"></select></label><label>Jugador 2<select id="b"></select></label>
+<label>Superficie<select id="s"><option value="Hard">Dura</option><option value="Clay">Arcilla</option><option value="Grass">Césped</option></select></label>
+<label>Formato<select id="n"><option value="3">Al mejor de 3 sets</option><option value="5">Al mejor de 5 (Grand Slam)</option></select></label></div>
+<button id="x">Intercambiar jugadores</button><p id="av"></p></div></section>
+<style>table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--soft);font-weight:600}</style>
+<section class="band"><div class="in"><h2>Los dos jugadores, frente a frente</h2><table><thead><tr><th>Dato</th><th id="ta"></th><th id="tb"></th></tr></thead><tbody id="t"></tbody></table></div></section>
+<style>.r{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center;margin:8px 0}.r b{text-align:right}.t{height:20px;background:var(--line)}.t span{display:block;height:100%;background:var(--c)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px}small{font-size:14px;color:var(--soft)}</style>
+<section class="band"><div class="in"><h2>Acierta 65 de cada 100 partidos</h2>
+<p>Medido en 8094 partidos de enero de 2024 a diciembre de 2026 que no se usaron para ajustar el modelo. Elegir siempre al de mejor ranking acierta el 64,0%, así que la ventaja en acierto es pequeña. Lo que aporta el modelo es la probabilidad.</p>
+<div class="g"><div><p><b>Acierto por torneo</b></p><div id="g1"></div></div><div><p><b>Cuando da a un favorito…, ganó</b></p><div id="g2"></div><small>Es algo optimista con los favoritos: cuando decía 75% en promedio, ganaron el 70,5%.</small></div></div></div></section>
+<section class="band"><div class="in"><h2>Marcador en vivo desde 2027</h2><p>__VIVO__</p></div></section>
+<section class="band"><div class="in"><h2>Lo que no sabe</h2><p>No conoce lesiones, cansancio, clima ni noticias del día. Los datos llegan hasta el __HASTA__. El ranking de cada jugador es el de su último partido, así que puede estar desfasado si lleva tiempo sin competir. Tampoco se ha comparado con las cuotas de las casas de apuestas: nada aquí indica que sirva para ganarles.</p>
+<small>Datos: <a href="https://github.com/Tennismylife/TML-Database" style="color:inherit">TennisMyLife</a> y Jeff Sackmann / Tennis Abstract (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" style="color:inherit">CC BY-NC-SA 4.0</a>). Uso personal y no comercial.</small></div></section>
+<script>{
+// jugador: [nombre, elo, eloDura, eloArcilla, eloCesped, eloJuegos, ranking, partidos, pDura, pArcilla, pCesped, ultimoPartido]
+const J=__J__, M=__M__;
+const $=i=>document.getElementById(i),ix={Hard:0,Clay:1,Grass:2},sn={Hard:'dura',Clay:'arcilla',Grass:'césped'};
+const lr=r=>Math.log(r?Math.min(r,1500):500);
+function prob(a,b,s,n){const k=2+ix[s],x=[(a[1]-b[1])/400,(a[k]-b[k])/400,(a[5]-b[5])/400,lr(b[6])-lr(a[6])];
+ return 1/(1+Math.exp(-x.reduce((t,v,i)=>t+v*M[n][i],0)))}
+let e={a:'Jannik Sinner',b:'Carlos Alcaraz',s:'Hard',n:'3'};
+const by=n=>J.find(j=>j[0]===n);
+function draw(){const a=by(e.a),b=by(e.b),p=prob(a,b,e.s,e.n),q=Math.round(p*100),k=ix[e.s];
+ for(const i of 'absn')$(i).value=e[i];document.body.dataset.s=e.s;
+ for(const [i,w] of [['a',b],['b',a]])for(const o of $(i).options)o.disabled=o.value===w[0];
+ $('sa').style.width=p*100+'%';$('pa').textContent=q+'%';$('pb').textContent=100-q+'%';
+ $('na').textContent=$('ta').textContent=a[0];$('nb').textContent=$('tb').textContent=b[0];
+ const w=[a,b].filter(j=>j[8+k]<20).map(j=>`${j[0]} tiene solo ${j[8+k]} partidos en ${sn[e.s]}`);
+ const dia=d=>Date.UTC(d/1e4|0,(d/100|0)%100-1,d%100)/864e5,hoy=Math.max(...J.map(j=>dia(j[11])));
+ for(const j of [a,b]){const x=Math.round((hoy-dia(j[11]))/30);if(x>=3)w.push(`${j[0]} llevaba unos ${x} meses sin jugar al cierre de los datos`)}
+ $('av').textContent=w.length?'Menos confiable: '+w.join('; ')+'.':Math.abs(p-.5)<.05?'Partido muy parejo: casi una moneda al aire.':'';
+ const f=d=>`${String(d).slice(6)}/${String(d).slice(4,6)}/${String(d).slice(0,4)}`,t=$('t');t.textContent='';
+ for(const [l,g] of [['Elo general',j=>j[1]],['Elo en '+sn[e.s],j=>j[2+k]],['Último ranking',j=>j[6]||'—'],['Partidos ATP',j=>j[7]],['Partidos en '+sn[e.s],j=>j[8+k]],['Último partido',j=>f(j[11])]]){
+  const r=t.insertRow();for(const v of [l,g(a),g(b)])r.insertCell().textContent=v}
+ try{localStorage.setItem('tenis',JSON.stringify(e))}catch{}}
+for(const i of 'ab')for(const j of J)$(i).add(new Option(j[0]));
+for(const i of 'absn')$(i).onchange=()=>{e[i]=$(i).value;draw()};
+$('x').onclick=()=>{[e.a,e.b]=[e.b,e.a];draw()};
+const bar=(l,v)=>`<div class="r"><span>${l}</span><div class="t"><span style="width:${v}%"></span></div><b>${v.toFixed(1).replace('.',',')}%</b></div>`;
+$('g1').innerHTML=[['Grand Slam',72.2],['ATP 500',66.7],['Masters 1000',64.3],['ATP 250',60.7]].map(r=>bar(...r)).join('');
+$('g2').innerHTML=[['50 a 60%',53.7],['60 a 70%',63.1],['70 a 80%',70.5],['80 a 90%',82.0],['90 a 100%',92.0]].map(r=>bar(...r)).join('');
+const go=d=>{if(d&&by(d.a)&&by(d.b)&&d.a!==d.b&&d.s in ix&&M[d.n])e={a:d.a,b:d.b,s:d.s,n:d.n};draw()};
+let s0=null;try{s0=JSON.parse(localStorage.getItem('tenis'))}catch{}
+go(s0);const h=window.claude?.hot;h?.snapshot?.(()=>e);h?.ready?.(d=>{if(d?.a)go(d)});
+}</script></body></html>

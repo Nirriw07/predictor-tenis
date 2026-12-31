@@ -1,0 +1,31 @@
+name: Actualizar predictor
+on:
+  schedule:
+    - cron: "17 10 * * *"   # 5:17 a. m. en Lima
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: predictor
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            datos/20[01]*.csv
+            datos/202[0-5].csv
+          key: historial-v1
+      - run: pip install -q -r requirements.txt
+      - run: python actualizar.py
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/index.html historial.csv modelo.json README.md
+          git diff --cached --quiet || { git commit -m "Datos del $(date -u +%F)"; git push; }
