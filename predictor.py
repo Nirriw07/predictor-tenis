@@ -9,6 +9,7 @@ Superficies: Hard (dura), Clay (arcilla), Grass (cesped).
 Datos: TennisMyLife (TML-Database) y Jeff Sackmann (CC BY-NC-SA 4.0). Uso no comercial.
 """
 import argparse
+import json
 import math
 import os
 import re
@@ -17,7 +18,7 @@ import unicodedata
 import urllib.error
 import urllib.request
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +28,8 @@ from sklearn.linear_model import LogisticRegression
 DATOS = Path(__file__).resolve().parent / "datos"
 TML = "https://raw.githubusercontent.com/Tennismylife/TML-Database/master/{}.csv"
 WEB = os.environ.get("TML_WEB", "https://stats.tennismylife.org/data")
+WIKI = os.environ.get("WIKI_RANKING", "https://en.wikipedia.org/w/index.php"
+                      "?title=Module:ATP_rankings/data/singles.json&action=raw")
 PRIMER_ANIO = 2000
 ENTRENA_DESDE = 2005   # antes de esto el Elo todavia se esta calentando
 PRUEBA_DESDE = 2024    # partidos reservados: nunca se usan para ajustar
@@ -230,15 +233,40 @@ def evaluar():
     return m
 
 
-def ranking_manual(st):
-    """Aplica ranking.csv: cada puesto vale hasta que el jugador vuelva a competir."""
-    f = Path(__file__).resolve().parent / "ranking.csv"
-    if f.exists():
+def descargar_ranking():
+    """Ranking ATP semanal desde Wikipedia (hasta 15 jugadores por pais) a ranking_semanal.csv.
+
+    Si falla, se conserva la copia anterior: el ranking solo ajusta el pronostico.
+    """
+    try:
+        pedido = urllib.request.Request(WIKI, headers={
+            "User-Agent": "predictor-tenis/1.0 (https://github.com/Nirriw07/predictor-tenis)"})
+        with urllib.request.urlopen(pedido, timeout=60) as r:
+            actual = json.load(r)["current"]
+        fecha = datetime.strptime(actual["as-of"], "%b %d, %Y").strftime("%Y%m%d")
+        filas = sorted((int(j["rank"]), " ".join(reversed(j["name"].split(", ", 1))))
+                       for pais in actual["per-country"].values() for j in pais)
+        if len(filas) < 300 or filas[0][0] != 1:
+            raise ValueError(f"tabla incompleta ({len(filas)} jugadores)")
+        pd.DataFrame([(fecha, n, p) for p, n in filas], columns=["fecha", "jugador", "puesto"]).to_csv(
+            Path(__file__).resolve().parent / "ranking_semanal.csv", index=False)
+        print(f"Ranking ATP del {fecha}: {len(filas)} jugadores")
+    except Exception as e:
+        print(f"::warning::No se pudo actualizar el ranking semanal; sigo con el anterior ({e})")
+
+
+def aplicar_rankings(st):
+    """Para cada jugador gana el puesto mas reciente: ultimo partido, ranking semanal o ranking.csv (a mano)."""
+    for nombre in ("ranking_semanal.csv", "ranking.csv"):
+        f = Path(__file__).resolve().parent / nombre
+        if not f.exists():
+            continue
         for r in pd.read_csv(f).itertuples(index=False):
             j = clave(r.jugador)
             if j not in st.nombre:
-                print(f"Aviso: ranking.csv tiene un jugador desconocido: {r.jugador}")
-            elif r.fecha > st.rank_f.get(j, 0):
+                if nombre == "ranking.csv":
+                    print(f"Aviso: ranking.csv tiene un jugador desconocido: {r.jugador}")
+            elif r.fecha >= st.rank_f.get(j, 0):
                 st.rank[j], st.rank_f[j] = int(r.puesto), int(r.fecha)
 
 
@@ -259,7 +287,7 @@ def buscar(st, texto):
 def entrenar_todo():
     d = cargar()
     st, X, _ = recorrer(d)
-    ranking_manual(st)
+    aplicar_rankings(st)
     f = d["anio"].values >= ENTRENA_DESDE
     return d, st, ajustar(X[f], d["best_of"].values[f])
 

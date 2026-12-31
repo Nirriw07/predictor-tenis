@@ -32,7 +32,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/index.html historial.csv modelo.json README.md
+          git add docs/index.html historial.csv modelo.json README.md $(ls ranking_semanal.csv 2>/dev/null)
           git diff --cached --quiet || { git commit -m "Datos del $(date -u +%F)"; git push; }
       - uses: actions/upload-pages-artifact@v5
         with:

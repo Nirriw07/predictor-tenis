@@ -13,6 +13,8 @@ Cada mañana (5:17 a. m. en Lima) baja los resultados, recalcula las puntuacione
     python predictor.py evaluar
     python predictor.py predecir "Sinner" "Alcaraz" --superficie Clay --sets 5
 
+El ranking semanal sale de [Wikipedia](https://en.wikipedia.org/wiki/Module:ATP_rankings/data/singles.json)
+(CC BY-SA 4.0; hasta 15 jugadores por país) y se guarda en `ranking_semanal.csv`.
 `ranking.csv` permite corregir a mano el puesto de un jugador; vale hasta su siguiente partido.
 
 Prueba con 8094 partidos de 2024 a 2026 no usados para ajustar: acierto 65,2 %; Grand Slam 72,2 %;

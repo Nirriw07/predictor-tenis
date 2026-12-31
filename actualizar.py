@@ -12,7 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
-from predictor import ENTRENA_DESDE, ajustar, cargar, descargar, probs, ranking_manual, recorrer
+from predictor import (ENTRENA_DESDE, ajustar, aplicar_rankings, cargar, descargar, descargar_ranking,
+                       probs, recorrer)
 
 AQUI = Path(__file__).resolve().parent
 HIST, MODELO = AQUI / "historial.csv", AQUI / "modelo.json"
@@ -66,6 +67,10 @@ def resumen(filas):
 def pagina(d, st, m, vivo, hasta):
     corte = d.tourney_date.max() - 10000
     js = sorted((j for j in st.nombre if st.ultimo[j] >= corte and st.n[j] >= 20), key=lambda j: st.nombre[j])
+    if st.rank_f:
+        nuevo = max(st.rank_f.values())
+        viejos = [st.nombre[j] for j in js if st.rank_f.get(j, 0) < nuevo]
+        print(f"Ranking al {nuevo}: {len(js) - len(viejos)} de {len(js)} jugadores. Sin dato nuevo:", ", ".join(viejos))
     J = [[st.nombre[j], round(st.elo[j]), *[round(st.sup[j, s]) for s in SUP], round(st.jue[j]),
           int(st.rank.get(j, 0)), st.n[j], *[st.n_sup[j, s] for s in SUP], int(st.ultimo[j]), int(st.rank_f.get(j, 0))] for j in js]
     seguro = lambda o: json.dumps(o, ensure_ascii=False).replace("<", "\\u003c")
@@ -80,9 +85,10 @@ def pagina(d, st, m, vivo, hasta):
 def main():
     if "--sin-descarga" not in sys.argv:
         descargar()
+        descargar_ranking()
     d = cargar()
     st, X, _ = recorrer(d)
-    ranking_manual(st)
+    aplicar_rankings(st)
     m = coeficientes(d, X)
     vivo = resumen(historial(d, X, m))
     ultimo = fecha(d.tourney_date.max())
