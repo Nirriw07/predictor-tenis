@@ -42,8 +42,8 @@ button{background:transparent;color:#fff;font-weight:600;margin-top:12px;cursor:
 <section class="band"><div class="in"><h2>Acierta 65 de cada 100 partidos</h2>
 <p>Medido en 8094 partidos de enero de 2024 a diciembre de 2026 que no se usaron para ajustar el modelo. Elegir siempre al de mejor ranking acierta el 64,0%, así que la ventaja en acierto es pequeña. Lo que aporta el modelo es la probabilidad.</p>
 <div class="g"><div><p><b>Acierto por torneo</b></p><div id="g1"></div></div><div><p><b>Cuando da a un favorito…, ganó</b></p><div id="g2"></div><small>Es algo optimista con los favoritos: cuando decía 75% en promedio, ganaron el 70,5%.</small></div></div></div></section>
-<section class="band"><div class="in"><h2>Marcador en vivo desde 2027</h2><p>Aún no hay partidos de 2027 en la fuente. Aquí aparecerá el acierto real, partido a partido.</p></div></section>
-<section class="band"><div class="in"><h2>Lo que no sabe</h2><p>No conoce lesiones, cansancio, clima ni noticias del día. Los datos llegan hasta el 13/12/2026. El ranking se renueva cada semana. Si un jugador muestra una fecha vieja, puedes corregirlo arriba. Tampoco se ha comparado con las cuotas de las casas de apuestas: nada aquí indica que sirva para ganarles.</p>
+<section class="band"><div class="in"><h2>Marcador en vivo desde 2027</h2><p>El favorito del modelo ganó 1 de 2 partidos (50,0%). En promedio, el modelo esperaba acertar el 63,1%.</p></div></section>
+<section class="band"><div class="in"><h2>Lo que no sabe</h2><p>No conoce lesiones, cansancio, clima ni noticias del día. Los datos llegan hasta el 01/01/2027. El ranking se renueva cada semana. Si un jugador muestra una fecha vieja, puedes corregirlo arriba. Tampoco se ha comparado con las cuotas de las casas de apuestas: nada aquí indica que sirva para ganarles.</p>
 <small>Datos: <a href="https://github.com/Tennismylife/TML-Database" style="color:inherit">TennisMyLife</a> y Jeff Sackmann / Tennis Abstract (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" style="color:inherit">CC BY-NC-SA 4.0</a>). Ranking semanal: <a href="https://en.wikipedia.org/wiki/Module:ATP_rankings/data/singles.json" style="color:inherit">Wikipedia</a> (CC BY-SA 4.0). Uso personal y no comercial.</small></div></section>
 <script>{
 // jugador: [nombre, elo, eloDura, eloArcilla, eloCesped, eloJuegos, ranking, partidos, pDura, pArcilla, pCesped, ultimoPartido, fechaDelRanking]
@@ -60,7 +60,7 @@ const J=[["Adam Walton", 1617, 1512, 1524, 1456, 1628, 99, 74, 55, 10, 9, 202609
 ["Alex de Minaur", 2016, 1943, 1794, 1764, 1781, 11, 552, 398, 89, 65, 20261104, 20261227],
 ["Alexander Blockx", 1848, 1595, 1795, 1445, 1728, 28, 49, 26, 21, 2, 20261009, 20261227],
 ["Alexander Bublik", 1901, 1797, 1744, 1761, 1725, 25, 413, 257, 90, 66, 20261024, 20261227],
-["Alexander Shevchenko", 1715, 1652, 1607, 1409, 1644, 102, 151, 93, 52, 6, 20261112, 20261227],
+["Alexander Shevchenko", 1698, 1631, 1607, 1409, 1642, 102, 152, 94, 52, 6, 20270101, 20270101],
 ["Alexander Zverev", 2146, 2020, 2004, 1816, 1857, 1, 832, 498, 255, 79, 20261126, 20261227],
 ["Alexandre Muller", 1658, 1630, 1592, 1480, 1573, 135, 137, 73, 56, 8, 20260927, 20260927],
 ["Alexei Popyrin", 1751, 1666, 1711, 1391, 1666, 128, 275, 178, 70, 27, 20260903, 20261227],
@@ -97,7 +97,7 @@ const J=[["Adam Walton", 1617, 1512, 1524, 1456, 1628, 99, 74, 55, 10, 9, 202609
 ["Daniil Medvedev", 2024, 1953, 1804, 1767, 1815, 5, 675, 501, 89, 85, 20261121, 20261227],
 ["David Goffin", 1698, 1636, 1661, 1623, 1617, 692, 634, 412, 165, 57, 20261022, 20261227],
 ["Denis Shapovalov", 1808, 1783, 1590, 1523, 1723, 51, 470, 339, 83, 48, 20261102, 20261227],
-["Dino Prizmic", 1763, 1562, 1674, 1512, 1700, 88, 51, 24, 25, 2, 20261021, 20261227],
+["Dino Prizmic", 1784, 1592, 1674, 1512, 1703, 88, 52, 25, 25, 2, 20270101, 20270101],
 ["Dominic Stricker", 1648, 1565, 1547, 1521, 1624, 268, 60, 37, 15, 8, 20261026, 20261227],
 ["Dusan Lajovic", 1609, 1597, 1563, 1390, 1577, 161, 489, 214, 249, 26, 20260713, 20261227],
 ["Elias Ymer", 1596, 1575, 1443, 1418, 1587, 325, 129, 73, 52, 4, 20261108, 20261227],
@@ -123,7 +123,7 @@ const J=[["Adam Walton", 1617, 1512, 1524, 1456, 1628, 99, 74, 55, 10, 9, 202609
 ["Hady Habib", 1503, 1544, 1460, 1500, 1499, 2035, 24, 13, 11, 0, 20260217, 20261227],
 ["Hamad Medjedovic", 1712, 1614, 1672, 1489, 1636, 78, 99, 53, 36, 10, 20261020, 20261227],
 ["Holger Rune", 1901, 1840, 1835, 1635, 1745, 322, 292, 182, 89, 21, 20261111, 20261227],
-["Hubert Hurkacz", 1915, 1819, 1769, 1737, 1781, 30, 424, 292, 85, 47, 20261102, 20261227],
+["Hubert Hurkacz", 1896, 1802, 1769, 1737, 1778, 30, 425, 293, 85, 47, 20270101, 20270101],
 ["Hugo Dellien", 1536, 1407, 1515, 1399, 1556, 108, 112, 21, 87, 4, 20260918, 20261227],
 ["Hugo Gaston", 1634, 1535, 1597, 1464, 1594, 112, 139, 71, 60, 8, 20261020, 20261227],
 ["Hugo Grenier", 1570, 1491, 1472, 1500, 1577, 255, 28, 18, 8, 2, 20260826, 20260826],

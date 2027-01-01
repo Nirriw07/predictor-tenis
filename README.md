@@ -1,7 +1,7 @@
 # Predictor de tenis ATP
 
 <!--panel-->
-**Datos hasta el 13/12/2026.** Aún no hay partidos de 2027 en la fuente. Aquí aparecerá el acierto real, partido a partido.
+**Datos hasta el 01/01/2027.** El favorito del modelo ganó 1 de 2 partidos (50,0%). En promedio, el modelo esperaba acertar el 63,1%.
 <!--/panel-->
 
 Cada mañana (5:17 a. m. en Lima) baja los resultados, recalcula las puntuaciones y actualiza
